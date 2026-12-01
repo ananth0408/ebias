@@ -70,7 +70,7 @@ void main()
         else if (pa4 == 0)
         {
             adc_voltage = (ADC1_RDATAR & (0xFFF));
-            if (adc_voltage >= 993) // 993
+            if (adc_voltage >= 993) // 0.8 volts 
             {
                 backward();
             }
@@ -82,7 +82,7 @@ void main()
         else if (pa5 == 0)
         {
             adc_voltage = (ADC1_RDATAR & (0xFFF));
-            if (adc_voltage <= 3103) // 3103
+            if (adc_voltage <= 3103) // 2.5 volts
             {
                 forward();
             }
@@ -95,23 +95,13 @@ void main()
         travel = ((adc_voltage - 993) / (2210)) * 100;
     }
 
-    // testing
-    // while (1)
-    // {
-    //     forward();
-    //     delai();
-    //     backward();
-    //     delai();
-    //     brakeState();
-    //     delai();
-    // }
 
     // testing again
     // while (1)
     // {
-    //     TIM2_CH2CVR = 7200; // 0% -> LED MUST turn completely OFF
+    //     TIM2_CH2CVR = 7200; 
     //     delay();
-    //     TIM2_CH2CVR = 7200 - DUTY; // 5% -> LED glows very dimly
+    //     TIM2_CH2CVR = 7200 - DUTY;
     //     delay();
     // }
 }
