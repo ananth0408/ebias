@@ -164,40 +164,8 @@ Contains:
 - Motor backward command.
 - Motor braking command.
 
-## 7. Development Status
 
-The project is currently in the firmware development and testing stage.
-
-| Feature | Status |
-|---|---|
-| 72 MHz system clock configuration | Implemented |
-| ADC initialization | Implemented |
-| Potentiometer position measurement | Implemented |
-| PB0/PB1 switch input | Implemented |
-| TIM2 PWM generation | Implemented |
-| DRV8871 motor control logic | Implemented |
-| Software travel limits | Implemented |
-| Brake bias percentage calculation | Implemented |
-| Hall effect sensor integration | Pending |
-| Sensor fault detection | Pending |
-| ADC noise filtering | Pending |
-| Switch debouncing | Pending |
-| Automatic target-position control | Future development |
-| Independent hardware travel protection | Pending |
-
-## 8. Future Improvements
-
-Planned improvements include:
-
-- Replace the testing potentiometer with the final Hall effect position sensor.
-- Implement ADC filtering to reduce sensor noise.
-- Introduce switch debouncing.
-- Implement sensor disconnection and out-of-range detection.
-- Add independent hardware travel limit protection.
-- Develop automatic brake bias positioning based on a target percentage.
-- Improve fault handling and safe startup behaviour.
-
-## 9. Safety Considerations
+## 7. Safety Considerations
 
 This project controls a mechanical component of the vehicle's braking system.
 
