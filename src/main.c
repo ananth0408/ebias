@@ -13,7 +13,7 @@
 
 // pa4 is backward, pa5 is forward
 unsigned int pa4, pa5;
-volatile unsigned int adc_voltage;
+volatile unsigned int adc_voltage, adc_mapped;
 volatile int travel;
 
 void ADC_init()
@@ -43,7 +43,7 @@ void ADC_init()
     ADC1_CTLR2 |= (0x7 << 17);
     ADC1_RSQR3 |= (2 << 0);
     ADC1_CTLR2 |= (1 << 22); // starts conversion
-    while (ADC1_STATR & (1 << 1))
+    while (!(ADC1_STATR & (1 << 1)))
         ;
     adc_voltage = ADC1_RDATAR & 0xFFF;
 }
@@ -59,12 +59,13 @@ void main()
     GPIOA_CFGLR |= (0x2 << 24); // pin 6 HIGH
     GPIOA_BSHR = (1 << 6);
     GPIOB_CFGLR |= (0x88 << 00);
-    GPIOB_OUTDR |= (0x3 << 4);
+    GPIOB_OUTDR |= (0x3 << 0);
 
     // deciding how to rotate shaft
     while (1)
     {
         adc_voltage = (ADC1_RDATAR & (0xFFF));
+        adc_mapped = adc_voltage;
         pa4 = (GPIOB_INDR >> 0) & (0x1);
         pa5 = (GPIOB_INDR >> 1) & (0X1);
         if ((pa4 & pa5) == 1)
@@ -76,6 +77,7 @@ void main()
             adc_voltage = (ADC1_RDATAR & (0xFFF));
             if (adc_voltage >= 993) // 993
             {
+                adc_mapped = 993;
                 backward();
             }
             else
@@ -88,6 +90,7 @@ void main()
             adc_voltage = (ADC1_RDATAR & (0xFFF));
             if (adc_voltage <= 3103) // 3103
             {
+                adc_mapped = 3103;
                 forward();
             }
             else
@@ -95,8 +98,12 @@ void main()
                 brakeState();
             }
         }
+        else
+        {
+            brakeState(); // if input is invalid
+        }
         // calculating travel percentage
-        travel = ((adc_voltage - 993) / (2210)) * 100;
+        travel = ((adc_voltage - 993) * 100) / (2110);
     }
 
     // testing
