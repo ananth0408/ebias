@@ -2,13 +2,14 @@
 // for a 72MHz clock
 #define ADC1_CTLR2 (*(volatile unsigned int *)0x40012408)
 #define ADC1_SAMPTR2 (*(volatile unsigned int *)0x40012410)
-#define GPIOA_OUTDR (*(volatile unsigned int *)0x4001080C)
+#define GPIOB_OUTDR (*(volatile unsigned int *)0x40010C0C)
 #define GPIOB_INDR (*(volatile unsigned int *)0x40010C08)
 #define ADC1_RDATAR (*(volatile unsigned int *)0x4001244C)
 #define ADC1_RSQR1 (*(volatile unsigned int *)0x4001242C)
 #define ADC1_RSQR3 (*(volatile unsigned int *)0x40012434)
 #define GPIOA_BSHR (*(volatile unsigned int *)0x40010810)
 #define GPIOB_CFGLR (*(volatile unsigned int *)0x40010C00)
+#define ADC1_STATR (*(volatile unsigned int *)0x40012400)
 
 // pa4 is backward, pa5 is forward
 unsigned int pa4, pa5;
@@ -18,9 +19,9 @@ volatile int travel;
 void ADC_init()
 {
     RCC_CFGR0 &= ~(0x3 << 14);
-    RCC_CFGR0 |= (0x2 << 14);             // psc so that adcclk = 12MHz
-    RCC_APB2PCENR |= (1 << 2) | (1 << 9); // enabling adcclk
-    GPIOA_CFGLR &= ~(0xF << 8);           // clearing bits 8 through 11 to initalise pa2 as analog input mode
+    RCC_CFGR0 |= (0x2 << 14);                        // psc so that adcclk = 12MHz
+    RCC_APB2PCENR |= (1 << 2) | (1 << 9) | (1 << 3); // enabling adcclk
+    GPIOA_CFGLR &= ~(0xF << 8);                      // clearing bits 8 through 11 to initalise pa2 as analog input mode
     // configure channel 2
     ADC1_RSQR1 &= ~(0XF << 20);
     ADC1_RSQR3 &= ~(0x1F << 0);
@@ -42,6 +43,9 @@ void ADC_init()
     ADC1_CTLR2 |= (0x7 << 17);
     ADC1_RSQR3 |= (2 << 0);
     ADC1_CTLR2 |= (1 << 22); // starts conversion
+    while (ADC1_STATR & (1 << 1))
+        ;
+    adc_voltage = ADC1_RDATAR & 0xFFF;
 }
 
 void main()
@@ -55,14 +59,14 @@ void main()
     GPIOA_CFGLR |= (0x2 << 24); // pin 6 HIGH
     GPIOA_BSHR = (1 << 6);
     GPIOB_CFGLR |= (0x88 << 00);
-    GPIOA_OUTDR |= (0x3 << 4);
+    GPIOB_OUTDR |= (0x3 << 4);
 
     // deciding how to rotate shaft
     while (1)
     {
         adc_voltage = (ADC1_RDATAR & (0xFFF));
-        pa4 = (GPIOB_INDR >> 4) & (0x1);
-        pa5 = (GPIOB_INDR >> 5) & (0X1);
+        pa4 = (GPIOB_INDR >> 0) & (0x1);
+        pa5 = (GPIOB_INDR >> 1) & (0X1);
         if ((pa4 & pa5) == 1)
         {
             brakeState();
@@ -70,7 +74,7 @@ void main()
         else if (pa4 == 0)
         {
             adc_voltage = (ADC1_RDATAR & (0xFFF));
-            if (adc_voltage >= 993) // 0.8 volts 
+            if (adc_voltage >= 993) // 993
             {
                 backward();
             }
@@ -82,7 +86,7 @@ void main()
         else if (pa5 == 0)
         {
             adc_voltage = (ADC1_RDATAR & (0xFFF));
-            if (adc_voltage <= 3103) // 2.5 volts
+            if (adc_voltage <= 3103) // 3103
             {
                 forward();
             }
@@ -95,13 +99,23 @@ void main()
         travel = ((adc_voltage - 993) / (2210)) * 100;
     }
 
+    // testing
+    // while (1)
+    // {
+    //     forward();
+    //     delai();
+    //     backward();
+    //     delai();
+    //     brakeState();
+    //     delai();
+    // }
 
     // testing again
     // while (1)
     // {
-    //     TIM2_CH2CVR = 7200; 
+    //     TIM2_CH2CVR = 7200; // 0% -> LED MUST turn completely OFF
     //     delay();
-    //     TIM2_CH2CVR = 7200 - DUTY;
+    //     TIM2_CH2CVR = 7200 - DUTY; // 5% -> LED glows very dimly
     //     delay();
     // }
 }
