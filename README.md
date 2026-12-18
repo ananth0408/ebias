@@ -12,7 +12,7 @@ The electronic brake bias system consists of three primary components:
 
 - **Microcontroller:** CH32V203C6T6
 - **Motor Driver:** DRV8871
-- **Position Sensor:** Potentiometer (temporary testing replacement for Hall effect sensor)
+- **Position Sensor:** SS49E Hall Effect Sensor
 
 The microcontroller reads the position sensor through its ADC and reads the driver's input through a three-position switch.
 
